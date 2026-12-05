@@ -32,6 +32,9 @@ async function load() {
 function renderShop() {
   const s = S.shop;
   document.title = `${s.name} · สั่งอาหารออนไลน์`;
+  if (s.logo_url) $$('.logo').forEach((l) => (l.outerHTML = `<img class="logo" src="${esc(s.logo_url)}" alt="${esc(s.name)}" style="object-fit:cover">`));
+  if (s.cover_url) $('.hero').style.background = `linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.95) 70%),url("${s.cover_url}") center/cover`;
+  const an = $('#announce'); an.classList.toggle('hide', !s.announcement); an.textContent = s.announcement || '';
   $('#shop-name').textContent = s.name;
   $('#shop-tag').textContent = s.tagline || '';
   const p = $('#open-pill');
@@ -48,7 +51,7 @@ function renderShop() {
     $$('#chan button').forEach((b) => b.classList.toggle('on', b.dataset.ch === S.ch));
   }
   $('#footer').innerHTML = `
-    <div class="brand" style="justify-content:center"><div class="logo">🍢</div>${esc(s.name)}</div>
+    <div class="brand" style="justify-content:center">${s.logo_url ? `<img class="logo" src="${esc(s.logo_url)}" alt="" style="object-fit:cover">` : '<div class="logo">🍢</div>'}${esc(s.name)}</div>
     <p>${esc(s.tagline || '')}</p>
     <p>🕑 ${esc(s.hours || '-')}${s.phone ? ` · 📞 <a href="tel:${esc(s.phone)}">${esc(s.phone)}</a>` : ''}</p>
     ${s.address ? `<p>📍 ${esc(s.address)}${s.map_url ? ` · <a href="${esc(s.map_url)}" target="_blank" rel="noopener">แผนที่</a>` : ''}</p>` : ''}

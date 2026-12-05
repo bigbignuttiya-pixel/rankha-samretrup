@@ -76,7 +76,7 @@ async function loadBase() {
 
 function renderSide() {
   const tabs = TABS.filter((t) => t[3].includes(A.me.role));
-  $('#side').innerHTML = `<div class="brand"><div class="logo">🍢</div><div>${esc(A.shop.name)}<div class="small muted" style="font-weight:400">${esc(A.me.name)} · ${ROLE[A.me.role]}</div></div></div>
+  $('#side').innerHTML = `<div class="brand">${A.shop.logo_url ? `<img class="logo" src="${esc(A.shop.logo_url)}" alt="" style="object-fit:cover">` : '<div class="logo">🍢</div>'}<div>${esc(A.shop.name)}<div class="small muted" style="font-weight:400">${esc(A.me.name)} · ${ROLE[A.me.role]}</div></div></div>
     ${tabs.map(([k, i, n]) => `<button class="tab" data-t="${k}">${i} ${n}${k === 'orders' ? '<span class="n hide" id="n-orders"></span>' : ''}</button>`).join('')}
     <button class="tab" id="to-shop">🏪 ดูหน้าร้าน</button><button class="tab" id="logout">🚪 ออกจากระบบ</button>`;
   $('#side').onclick = (e) => {
@@ -436,7 +436,7 @@ function editMenu(m, recs) {
     <div class="grow"><label>หมวด</label><select id="e-cat">${A.cats.map((c) => `<option value="${c.id}" ${c.id === m.cat ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>
     <div style="width:90px"><label>ลำดับ</label><input class="inp" id="e-sort" type="number" value="${m.sort}"></div></div>
     <label>คำอธิบาย</label><input class="inp" id="e-desc" value="${esc(m.description || '')}">
-    <label>รูป</label><div class="row">${m.img_url ? `<img src="${esc(m.img_url)}" style="width:64px;height:48px;object-fit:cover;border-radius:8px">` : ''}<input type="file" accept="image/*" id="e-img"></div>
+    <label>รูป</label><div class="row" id="e-imgrow">${m.img_url ? `<img src="${esc(m.img_url)}" style="width:64px;height:48px;object-fit:cover;border-radius:8px"><button class="btn sm ghost" id="e-imgdel" style="color:var(--bad)">ลบรูป</button>` : ''}<input type="file" accept="image/*" id="e-img"></div>
     <h4 style="margin-top:16px">สูตร (ตัดสต็อกอัตโนมัติต่อ 1 ที่)</h4><div id="rc"></div>
     <button class="btn sm ghost" id="radd">+ เพิ่มวัตถุดิบ</button>
     <div class="row between" style="margin-top:14px">${m.id ? '<button class="btn ghost" id="e-del" style="color:var(--bad)">ลบเมนู</button>' : '<span></span>'}<button class="btn" id="e-save">บันทึก</button></div>`, { wide: true });
@@ -447,6 +447,8 @@ function editMenu(m, recs) {
       `<div class="small muted">ต้นทุนต่อที่ ≈ <b>${baht(cost)}</b> · กำไร ${baht(($('#e-price', md)?.value || m.price) - cost)}</div>`;
   };
   drawR();
+  let removeImg = false;
+  $('#e-imgdel', md) && ($('#e-imgdel', md).onclick = () => { removeImg = true; $('#e-imgrow img', md)?.remove(); $('#e-imgdel', md).remove(); toast('จะลบรูปเมื่อกดบันทึก'); });
   $('#rc', md).onchange = (e) => { const i = e.target.closest('[data-i]').dataset.i; rows[i][e.target.dataset.k] = +e.target.value; drawR(); };
   $('#rc', md).onclick = (e) => { if (e.target.dataset.del !== undefined) { rows.splice(e.target.closest('[data-i]').dataset.i, 1); drawR(); } };
   $('#radd', md).onclick = () => { if (!A.ings.length) return toast('เพิ่มวัตถุดิบในหน้าสต็อกก่อน', 'bad'); rows.push({ ingredient_id: A.ings[0].id, qty: 1 }); drawR(); };
@@ -459,6 +461,7 @@ function editMenu(m, recs) {
     const rec = { name: $('#e-name', md).value.trim(), price: +$('#e-price', md).value, cat: $('#e-cat', md).value, sort: +$('#e-sort', md).value, description: $('#e-desc', md).value };
     if (!rec.name) return toast('ใส่ชื่อเมนู', 'bad');
     const f = $('#e-img', md).files[0];
+    if (removeImg && !f) rec.img_url = null;
     if (f) {
       const blob = await compressImage(f, 900, 0.82), path = `m${Date.now()}.jpg`;
       const up = await sb.storage.from('menu').upload(path, blob, { contentType: 'image/jpeg' }); if (up.error) return toast(up.error.message, 'bad');
@@ -474,11 +477,21 @@ function editMenu(m, recs) {
   };
 }
 function editCats() {
-  const md = modal(`<h3>หมวดหมู่</h3><div id="cl">${A.cats.map((c) => `<div class="row" data-cid="${esc(c.id)}" style="margin-bottom:6px"><input class="inp" data-k="name" value="${esc(c.name)}" style="flex:2"><input class="inp" data-k="sort" type="number" value="${c.sort}" style="width:70px">${sw('c' + c.id, c.active, 'data-k="active"')}</div>`).join('')}</div>
+  const md = modal(`<h3>หมวดหมู่</h3><div id="cl">${A.cats.map((c) => `<div class="row" data-cid="${esc(c.id)}" style="margin-bottom:6px"><input class="inp" data-k="name" value="${esc(c.name)}" style="flex:2"><input class="inp" data-k="sort" type="number" value="${c.sort}" style="width:70px">${sw('c' + c.id, c.active, 'data-k="active"')}<button class="btn sm ghost" data-cdel style="color:var(--bad)">ลบ</button></div>`).join('')}</div>
+    <p class="small muted">ปิดสวิตช์ = ซ่อนหมวดชั่วคราว · ลบ = ลบหมวดถาวร (เมนูในหมวดยังอยู่ แต่จะไม่มีหมวด)</p>
     <div class="row" style="margin-top:10px"><input class="inp" id="nc" placeholder="ชื่อหมวดใหม่" style="flex:1"><button class="btn" id="ncb">เพิ่ม</button></div>`);
   $('#cl', md).onchange = async (e) => {
     const k = e.target.dataset.k, id = e.target.closest('[data-cid]').dataset.cid;
     await sb.from('categories').update({ [k]: k === 'active' ? e.target.checked : k === 'sort' ? +e.target.value : e.target.value }).eq('id', id); toast('บันทึกแล้ว', 'ok');
+  };
+  $('#cl', md).onclick = async (e) => {
+    if (e.target.dataset.cdel === undefined) return;
+    const id = e.target.closest('[data-cid]').dataset.cid, c = A.cats.find((x) => x.id === id);
+    const n = A.menu.filter((m) => m.cat === id).length;
+    md.remove();
+    if (!(await confirmBox(`ลบหมวด "${c.name}" ถาวร?${n ? ` (มี ${n} เมนูในหมวดนี้ เมนูจะยังอยู่แต่ไม่มีหมวด)` : ''}`, 'ลบหมวด'))) return editCats();
+    const { error } = await sb.from('categories').delete().eq('id', id); if (error) toast(errText(error), 'bad'); else toast('ลบหมวดแล้ว', 'ok');
+    await loadBase(); editCats(); if (A.tab === 'menu') go('menu');
   };
   $('#ncb', md).onclick = async () => {
     const name = $('#nc', md).value.trim(); if (!name) return;
@@ -534,7 +547,13 @@ function editIng(i) {
   const md = modal(`<h3>${i.id ? 'แก้ไข' : 'เพิ่ม'}วัตถุดิบ</h3><label>ชื่อ</label><input class="inp" id="g-n" value="${esc(i.name)}">
     <div class="row"><div class="grow"><label>หน่วย</label><input class="inp" id="g-u" value="${esc(i.unit)}" placeholder="g, ml, ชิ้น"></div>${i.id ? '' : `<div class="grow"><label>ยอดตั้งต้น</label><input class="inp" id="g-s" type="number" step="any" value="0"></div>`}</div>
     <div class="row"><div class="grow"><label>จุดเตือนใกล้หมด</label><input class="inp" id="g-l" type="number" step="any" value="${i.low_level}"></div><div class="grow"><label>ต้นทุน/หน่วย (บาท)</label><input class="inp" id="g-c" type="number" step="any" value="${i.cost_per_unit}"></div></div>
-    <button class="btn block" id="g-ok" style="margin-top:12px">บันทึก</button>`);
+    <button class="btn block" id="g-ok" style="margin-top:12px">บันทึก</button>${i.id ? '<button class="btn ghost block" id="g-del" style="margin-top:8px;color:var(--bad)">ลบวัตถุดิบ</button>' : ''}`);
+  $('#g-del', md) && ($('#g-del', md).onclick = async () => {
+    md.remove();
+    if (!(await confirmBox(`ลบ "${i.name}" ถาวร? สูตรเมนูที่ใช้วัตถุดิบนี้จะถูกนำออกด้วย`, 'ลบ'))) return;
+    const { error } = await sb.from('ingredients').delete().eq('id', i.id); if (error) return toast(errText(error), 'bad');
+    toast('ลบแล้ว', 'ok'); go('stock');
+  });
   $('#g-ok', md).onclick = async () => {
     const rec = { name: $('#g-n', md).value.trim(), unit: $('#g-u', md).value.trim() || 'g', low_level: +$('#g-l', md).value, cost_per_unit: +$('#g-c', md).value };
     if (!rec.name) return toast('ใส่ชื่อ', 'bad');
@@ -727,6 +746,9 @@ async function tSettings() {
   <div class="card grow" style="min-width:300px">
     <h3>ข้อมูลร้าน</h3>
     <div class="setrow"><b>เปิดรับออเดอร์ออนไลน์</b>${sw('s-open', s.is_open)}</div>
+    <label>โลโก้ร้าน</label><div class="row">${s.logo_url ? `<img src="${esc(s.logo_url)}" style="width:52px;height:52px;object-fit:cover;border-radius:14px"><button class="btn sm ghost" data-imgdel="logo_url" style="color:var(--bad)">ลบ</button>` : '<div class="logo">🍢</div>'}<input type="file" accept="image/*" data-img="logo_url"></div>
+    <label>ภาพปกหน้าร้าน</label><div class="row">${s.cover_url ? `<img src="${esc(s.cover_url)}" style="width:120px;height:52px;object-fit:cover;border-radius:10px"><button class="btn sm ghost" data-imgdel="cover_url" style="color:var(--bad)">ลบ</button>` : '<span class="small muted">ยังไม่มี</span>'}<input type="file" accept="image/*" data-img="cover_url"></div>
+    <label>ประกาศหน้าร้าน (เช่น โปรโมชัน วันหยุด — เว้นว่าง = ไม่แสดง)</label><textarea class="inp" data-s="announcement" rows="2">${esc(s.announcement || '')}</textarea>
     ${[['name', 'ชื่อร้าน'], ['tagline', 'สโลแกน'], ['phone', 'เบอร์โทร'], ['promptpay', 'พร้อมเพย์ (เบอร์/เลขบัตร/เลขผู้เสียภาษี)'], ['hours', 'เวลาเปิด'], ['address', 'ที่อยู่'], ['map_url', 'ลิงก์ Google Maps'], ['line_url', 'ลิงก์ LINE OA (lin.ee/…)'], ['facebook', 'Facebook'], ['delivery_terms', 'เงื่อนไขจัดส่ง']].map(([k, l]) => `<label>${l}</label><input class="inp" data-s="${k}" value="${esc(s[k] || '')}">`).join('')}
     <div class="row"><div class="grow"><label>ค่าส่ง</label><input class="inp" data-s="delivery_fee" type="number" value="${s.delivery_fee}"></div><div class="grow"><label>ขั้นต่ำเดลิเวอรี</label><input class="inp" data-s="delivery_min" type="number" value="${s.delivery_min}"></div><div class="grow"><label>จำนวนโต๊ะ</label><input class="inp" data-s="tables_count" type="number" value="${s.tables_count}"></div></div>
     <div class="row"><div class="grow"><label>แต้ม: ทุกกี่บาทได้ 1 แต้ม</label><input class="inp" id="s-ppb" type="number" value="${Math.round(1 / (s.points_per_baht || 0.1))}"></div><div class="grow"><label>1 แต้มแทนเงิน (บาท)</label><input class="inp" data-s="point_value" type="number" step="any" value="${s.point_value}"></div></div>
@@ -779,6 +801,18 @@ async function tSettings() {
     const { error } = await sb.from('shop_info').update(rec).eq('id', 1); if (error) return toast(errText(error), 'bad');
     await loadBase(); renderSide(); toast('บันทึกแล้ว', 'ok');
   };
+  main().addEventListener('change', async (e) => {
+    const k = e.target.dataset.img; if (!k || !e.target.files[0]) return;
+    toast('กำลังอัปโหลด…');
+    const blob = await compressImage(e.target.files[0], k === 'cover_url' ? 1600 : 512, 0.85), path = `shop/${k}-${Date.now()}.jpg`;
+    const up = await sb.storage.from('menu').upload(path, blob, { contentType: 'image/jpeg' }); if (up.error) return toast(up.error.message, 'bad');
+    const { error } = await sb.from('shop_info').update({ [k]: sb.storage.from('menu').getPublicUrl(path).data.publicUrl }).eq('id', 1);
+    if (error) return toast(errText(error), 'bad'); toast('อัปโหลดแล้ว', 'ok'); await loadBase(); renderSide(); go('settings');
+  });
+  main().addEventListener('click', async (e) => {
+    const k = e.target.dataset.imgdel; if (!k) return;
+    await sb.from('shop_info').update({ [k]: null }).eq('id', 1); toast('ลบรูปแล้ว', 'ok'); await loadBase(); renderSide(); go('settings');
+  });
   $('#s-qr').onclick = () => {
     const n = +$('[data-s=tables_count]').value || A.shop.tables_count;
     const md = modal(`<div class="row between"><h3>QR สั่งอาหารประจำโต๊ะ</h3><button class="btn" id="pq">พิมพ์</button></div><div class="qrsheet" id="qs">${Array.from({ length: n }, (_, i) => `<div class="q"><b style="font:700 20px Prompt">${esc(A.shop.name)}</b>${qrSvg(`${base}/?t=${i + 1}`, 170)}<div style="font:700 26px Prompt;color:var(--red)">โต๊ะ ${i + 1}</div><div class="small">สแกนเพื่อสั่งอาหาร · จ่าย QR · สะสมแต้ม</div></div>`).join('')}</div>`, { wide: true });
