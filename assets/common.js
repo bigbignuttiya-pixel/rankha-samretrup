@@ -119,6 +119,6 @@ const blobToB64 = (b) => new Promise((r) => { const f = new FileReader(); f.onlo
 
 const FOOD_EMOJI = { grill: '🍢', rice: '🍜', side: '🥟', drink: '🧋' };
 function menuThumb(m) {
-  if (m.img_url) return `<img src="${esc(m.img_url)}" alt="${esc(m.name)}" loading="lazy">`;
+  if (m.img_url) return `<img src="${esc(m.img_url)}" alt="${esc(m.name)}" loading="lazy" onerror="this.outerHTML='<div class=&quot;ph&quot;>${FOOD_EMOJI[m.cat] || '🍽️'}</div>'">`;
   return `<div class="ph">${FOOD_EMOJI[m.cat] || '🍽️'}</div>`;
 }
