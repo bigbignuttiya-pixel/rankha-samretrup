@@ -1,4 +1,4 @@
-/* PosDee — back office (POS, kitchen, orders, queue, menu, stock+OCR, members, staff, reports, audit, settings+LINE) */
+/* ร้านค้าสำเร็จรูป — back office (POS, kitchen, orders, queue, menu, stock+OCR, members, staff, reports, audit, settings+LINE) */
 const A = { me: null, shop: {}, menu: [], cats: [], ings: [], avail: new Map(), tab: null, chans: [], cart: {} };
 const TABS = [
   ['pos', '🧾', 'POS ขายหน้าร้าน', ['owner', 'manager', 'cashier']],

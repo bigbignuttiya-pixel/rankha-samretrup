@@ -1,4 +1,4 @@
-/* PosDee — shared helpers (customer + back office) */
+/* ร้านค้าสำเร็จรูป — shared helpers (customer + back office) */
 window.CFG = {
   url: 'https://cmambuzzqwcxuxrlmovt.supabase.co',
   key: 'sb_publishable_XtPtBUaa6cAmhxgFgxxyIQ_id7XHKnq',

@@ -1,4 +1,4 @@
-/* PosDee — customer storefront */
+/* ร้านค้าสำเร็จรูป — customer storefront */
 const S = {
   shop: {}, cats: [], menu: [], avail: new Map(), cat: 'all', q: '',
   cart: JSON.parse(localStorage.getItem('pd-cart') || '{}'),
@@ -54,6 +54,7 @@ function renderShop() {
     ${s.address ? `<p>📍 ${esc(s.address)}${s.map_url ? ` · <a href="${esc(s.map_url)}" target="_blank" rel="noopener">แผนที่</a>` : ''}</p>` : ''}
     <p>${s.line_url ? `<a class="btn sm ok" href="${esc(s.line_url)}" target="_blank" rel="noopener">LINE ร้าน</a> ` : ''}${s.facebook ? `<a class="btn sm teal" href="${esc(s.facebook)}" target="_blank" rel="noopener">Facebook</a>` : ''}</p>
     <p class="small">เดลิเวอรี: ${esc(s.delivery_terms || '')} · ค่าส่ง ${baht(s.delivery_fee)}</p>
+    <p class="small">ระบบโดย <b>ร้านค้าสำเร็จรูป</b></p>
     <p class="small">สะสมแต้มทุก ${Math.round(1 / (s.points_per_baht || 0.1))} บาท = 1 แต้ม · ใช้แทนเงินแต้มละ ${baht(s.point_value)}</p>`;
 }
 
