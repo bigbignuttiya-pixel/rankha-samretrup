@@ -25,40 +25,65 @@ async function load() {
   S.avail = new Map((avail.data || []).map((a) => [a.menu_id, a.portions]));
   // drop cart items that no longer exist
   Object.keys(S.cart).forEach((id) => { if (!S.menu.find((m) => m.id == id)) delete S.cart[id]; });
-  renderShop(); renderCats(); renderMenu(); renderReviews(rv.data || []); renderCartBar();
+  renderShop(); renderCats(); renderMenu(); renderDeal(); renderReviews(rv.data || []); renderCartBar();
   route();
 }
 
+const LOGO_SVG = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20 20 4"/><circle cx="9" cy="15" r="2.2" fill="#fff"/><circle cx="13" cy="11" r="2.2" fill="#fff"/><circle cx="17" cy="7" r="2.2" fill="#fff"/></svg>';
+const logoHTML = (s) => (s.logo_url ? `<img class="logo" src="${esc(s.logo_url)}" alt="${esc(s.name)}">` : `<div class="logo">${LOGO_SVG}</div>`);
+const ICON = {
+  qr: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFB020" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 20h1M17 20h1M20 17h1"/></svg>',
+  star: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFB020" stroke-width="2" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>',
+  clock: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFB020" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+};
+// "*คำ*" in the headline = accent colour
+const heroHTML = (t) => esc(t || '').replace(/\*([^*]+)\*/g, '<span>$1</span>');
 function renderShop() {
-  const s = S.shop;
+  const s = S.shop, every = Math.round(1 / (s.points_per_baht || 0.1));
   document.title = `${s.name} · สั่งอาหารออนไลน์`;
-  if (s.logo_url) $$('.logo').forEach((l) => (l.outerHTML = `<img class="logo" src="${esc(s.logo_url)}" alt="${esc(s.name)}" style="object-fit:cover">`));
-  if (s.cover_url) $('.hero').style.background = `linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.95) 70%),url("${s.cover_url}") center/cover`;
-  const an = $('#announce'); an.classList.toggle('hide', !s.announcement); an.textContent = s.announcement || '';
+  $('#brand .logo').outerHTML = logoHTML(s);
   $('#shop-name').textContent = s.name;
   $('#shop-tag').textContent = s.tagline || '';
+  $('#hero-h').innerHTML = heroHTML(s.hero_title || s.name);
+  const hb = $('#hero-badge'); hb.textContent = s.hero_badge || ''; hb.classList.toggle('hide', !s.hero_badge);
+  if (s.cover_url) $('#hero-photo').innerHTML = `<img src="${esc(s.cover_url)}" alt="${esc(s.name)}">`;
+  $('#hero-perks').innerHTML = `<span>${ICON.qr}QR พร้อมเพย์</span><span>${ICON.star}สะสมแต้มทุก ${every} บาท</span><span>${ICON.clock}ติดตามออเดอร์สด</span>`;
+  const an = $('#announce'); an.classList.toggle('hide', !s.announcement); an.textContent = s.announcement || '';
   const p = $('#open-pill');
-  p.textContent = s.is_open ? `เปิดอยู่ · ${s.hours || ''}` : 'ปิดรับออเดอร์';
-  p.classList.toggle('off', !s.is_open);
+  p.textContent = s.is_open ? `เปิด ${s.hours || ''} · เปิดรับออเดอร์อยู่` : `ปิดรับออเดอร์ชั่วคราว · เวลาเปิด ${s.hours || ''}`;
+  p.style.color = s.is_open ? 'var(--mut)' : 'var(--bad)';
+  $('#ch-del-d').textContent = `ส่งถึงบ้านรอบร้าน ค่าส่ง ${num(s.delivery_fee)} บาท`;
   const chs = s.channels || [];
   $$('#chan button').forEach((b) => b.classList.toggle('hide', !chs.includes(b.dataset.ch)));
+  $('#cta-queue').classList.toggle('hide', !chs.includes('queue'));
+  const ln = $('#cta-line'); if (s.line_url) { ln.href = s.line_url; ln.classList.remove('hide'); }
+  $('#perks').innerHTML = [
+    ['จ่ายง่าย ยอดตรงบิล', 'QR พร้อมเพย์ล็อกยอดให้ สแกนแล้วแนบสลิปในหน้าเดียว'],
+    ['สะสมแต้มอัตโนมัติ', `ใช้เบอร์โทร ทุก ${every} บาทได้ 1 แต้ม ใช้แทนเงินที่หน้าร้าน`],
+    ['ติดตามออเดอร์สด', 'ดูสถานะตั้งแต่รับออเดอร์ กำลังทำ จนถึงพร้อมเสิร์ฟ'],
+    ['รีวิวได้ทุกบิล', 'ให้ดาวหลังรับอาหาร ช่วยร้านปรับให้อร่อยขึ้น'],
+  ].map(([t, d]) => `<div><b>${t}</b><span>${d}</span></div>`).join('');
   if (S.table) {
-    $('#chan').classList.add('hide');
+    $('#chan-sec').classList.add('hide');
     const tb = $('#table-banner'); tb.classList.remove('hide');
-    tb.innerHTML = `🍽️ ทานที่ร้าน · <b>โต๊ะ ${esc(S.table)}</b> — สั่งได้เลย อาหารจะมาส่งที่โต๊ะ`;
+    tb.innerHTML = `ทานที่ร้าน · <b>โต๊ะ ${esc(S.table)}</b> — สั่งได้เลย อาหารจะมาส่งที่โต๊ะ`;
   } else {
-    if (!chs.includes(S.ch)) S.ch = chs.find((c) => c !== 'queue' && c !== 'dine_in') || 'pickup';
+    if (!chs.includes(S.ch) || S.ch === 'dine_in') S.ch = chs.find((c) => c !== 'queue' && c !== 'dine_in') || 'pickup';
     $$('#chan button').forEach((b) => b.classList.toggle('on', b.dataset.ch === S.ch));
   }
-  $('#footer').innerHTML = `
-    <div class="brand" style="justify-content:center">${s.logo_url ? `<img class="logo" src="${esc(s.logo_url)}" alt="" style="object-fit:cover">` : '<div class="logo">🍢</div>'}${esc(s.name)}</div>
-    <p>${esc(s.tagline || '')}</p>
-    <p>🕑 ${esc(s.hours || '-')}${s.phone ? ` · 📞 <a href="tel:${esc(s.phone)}">${esc(s.phone)}</a>` : ''}</p>
-    ${s.address ? `<p>📍 ${esc(s.address)}${s.map_url ? ` · <a href="${esc(s.map_url)}" target="_blank" rel="noopener">แผนที่</a>` : ''}</p>` : ''}
-    <p>${s.line_url ? `<a class="btn sm ok" href="${esc(s.line_url)}" target="_blank" rel="noopener">LINE ร้าน</a> ` : ''}${s.facebook ? `<a class="btn sm teal" href="${esc(s.facebook)}" target="_blank" rel="noopener">Facebook</a>` : ''}</p>
-    <p class="small">เดลิเวอรี: ${esc(s.delivery_terms || '')} · ค่าส่ง ${baht(s.delivery_fee)}</p>
-    <p class="small">ระบบโดย <b>ร้านค้าสำเร็จรูป</b></p>
-    <p class="small">สะสมแต้มทุก ${Math.round(1 / (s.points_per_baht || 0.1))} บาท = 1 แต้ม · ใช้แทนเงินแต้มละ ${baht(s.point_value)}</p>`;
+  $('#footer').innerHTML = `<div class="row between" style="align-items:flex-start;gap:20px">
+    <div class="col" style="gap:4px"><div class="brand">${logoHTML(s)}${esc(s.name)}</div>
+      <span>เปิด ${esc(s.hours || '-')}${s.phone ? ` · โทร <a href="tel:${esc(s.phone)}">${esc(s.phone)}</a>` : ''}</span>
+      ${s.address ? `<span>${esc(s.address)}${s.map_url ? ` · <a href="${esc(s.map_url)}" target="_blank" rel="noopener">แผนที่</a>` : ''}</span>` : ''}
+      <span>เดลิเวอรี: ${esc(s.delivery_terms || '')} · ค่าส่ง ${baht(s.delivery_fee)}</span>
+      <span>สะสมแต้มทุก ${every} บาท = 1 แต้ม · ใช้แทนเงินแต้มละ ${baht(s.point_value)}</span>
+      <span class="row" style="gap:8px;margin-top:6px">${s.line_url ? `<a class="btn sm line" href="${esc(s.line_url)}" target="_blank" rel="noopener">LINE ร้าน</a>` : ''}${s.facebook ? `<a class="btn sm teal" href="${esc(s.facebook)}" target="_blank" rel="noopener">Facebook</a>` : ''}</span></div>
+    <span class="small" style="align-self:flex-end">ระบบโดย <b>ร้านค้าสำเร็จรูป</b></span></div>`;
+}
+function renderDeal() {
+  const d = S.menu.find((m) => m.recommended && !isOut(m) && m.price >= 100) || S.menu.find((m) => m.recommended && !isOut(m));
+  const el = $('#float-deal'); if (!d) return el.classList.add('hide');
+  el.classList.remove('hide'); el.textContent = `${d.name} ${num(d.price)}.-`; el.dataset.id = d.id;
 }
 
 function renderCats() {
@@ -70,7 +95,7 @@ function renderCats() {
 function cardHTML(m) {
   const out = isOut(m), q = S.cart[m.id]?.qty || 0, left = portionsLeft(m.id);
   return `<div class="mcard ${out ? 'out' : ''}" data-id="${m.id}">
-    ${out ? '<span class="badge red tag">หมด</span>' : left <= 5 ? `<span class="badge warn tag">เหลือ ${left}</span>` : m.recommended ? '<span class="badge tag" style="background:var(--yel);color:#000">แนะนำ</span>' : ''}
+    ${out ? '<span class="badge red tag">หมด</span>' : left <= 5 ? `<span class="badge warn tag">เหลือ ${left}</span>` : m.recommended ? '<span class="badge tag" style="background:var(--red);color:#fff">ขายดี</span>' : ''}
     <div class="pic">${menuThumb(m)}</div>
     <div class="bd"><div class="nm">${esc(m.name)}</div><div class="ds">${esc(m.description || '')}</div>
       <div class="pr"><b>${baht(m.price)}</b>${out ? '' : q ? `<div class="qtyc"><button data-a="-">−</button><b style="color:var(--ink)">${q}</b><button data-a="+">+</button></div>` : '<button class="add" data-a="+" aria-label="เพิ่ม">+</button>'}</div>
@@ -328,10 +353,14 @@ $('#cartbar').onclick = () => { if (!S.shop.is_open) return toast('ร้าน�
 $('#chan').addEventListener('click', (e) => {
   const b = e.target.closest('[data-ch]'); if (!b) return;
   if (b.dataset.ch === 'queue') return openQueueForm();
+  if (b.dataset.ch === 'dine_in') return toast('ทานที่ร้าน: สแกน QR ที่โต๊ะเพื่อสั่งได้เลย');
   S.ch = b.dataset.ch; $$('#chan button').forEach((x) => x.classList.toggle('on', x === b));
-  toast(b.dataset.ch === 'delivery' ? `เดลิเวอรี · ค่าส่ง ${baht(S.shop.delivery_fee)}` : 'สั่งแล้วมารับที่ร้าน');
+  toast(b.dataset.ch === 'delivery' ? `เดลิเวอรี · ค่าส่ง ${baht(S.shop.delivery_fee)}` : 'สั่งแล้วมารับที่ร้าน'); $('#menu-sec').scrollIntoView({ behavior: 'smooth' });
 });
 $('#btn-myorders').onclick = openMyOrders;
+$('#cta-queue').onclick = openQueueForm;
+$('#cta-chat').onclick = () => { if ($('#chat').classList.contains('hide')) openChat(); };
+$('#float-deal').onclick = (e) => { changeQty(e.currentTarget.dataset.id, 1); toast('เพิ่มลงตะกร้าแล้ว', 'ok'); };
 $('#fab').onclick = openChat; $('#chat-x').onclick = () => $('#chat').classList.add('hide');
 $('#chat-f').onsubmit = (e) => { e.preventDefault(); const v = $('#chat-in').value; $('#chat-in').value = ''; sendChat(v); };
 $('#quick').addEventListener('click', (e) => e.target.tagName === 'BUTTON' && sendChat(e.target.textContent));
