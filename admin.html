@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>หลังร้าน · POS</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#E2352F">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="login" class="login hide">
+  <form class="card" id="login-f">
+    <div class="brand" style="margin-bottom:10px"><div class="logo">🍢</div>เข้าสู่ระบบหลังร้าน</div>
+    <label>อีเมล</label><input class="inp" id="l-email" type="email" autocomplete="username" required>
+    <label>รหัสผ่าน</label><input class="inp" id="l-pass" type="password" autocomplete="current-password" required>
+    <button class="btn block" style="margin-top:14px">เข้าสู่ระบบ</button>
+    <p class="small muted" id="first-hint" style="margin-top:12px"></p>
+    <p class="small"><a href="/">← กลับหน้าร้าน</a></p>
+  </form>
+</div>
+<div id="app" class="adm hide">
+  <nav class="side" id="side"></nav>
+  <main class="main" id="main"></main>
+</div>
+<div class="print-area" id="print"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="/assets/common.js"></script>
+<script src="/assets/admin.js"></script>
+</body>
+</html>
