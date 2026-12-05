@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>สั่งอาหารออนไลน์ · ทานที่ร้าน · เดลิเวอรี · จองคิว</title>
 <meta name="description" content="สั่งอาหารออนไลน์ สแกน QR สั่งที่โต๊ะ รับที่ร้าน เดลิเวอรี จองคิว จ่ายด้วย QR พร้อมเพย์ สะสมแต้ม และแชทถามร้านได้ตลอด">
-<meta name="theme-color" content="#1A1412">
+<meta name="theme-color" content="#E2352F">
 <meta name="application-name" content="ร้านค้าสำเร็จรูป">
 <meta property="og:type" content="website">
 <meta property="og:title" content="สั่งอาหารออนไลน์ — สั่งง่าย จ่ายด้วย QR สะสมแต้ม">
@@ -15,77 +15,38 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css">
 </head>
-<body class="store">
+<body>
 <h1 class="sr" id="seo-h1">สั่งอาหารออนไลน์ ทานที่ร้าน รับที่ร้าน เดลิเวอรี จองคิว</h1>
 <noscript><p style="padding:20px">กรุณาเปิด JavaScript เพื่อสั่งอาหาร</p></noscript>
 
-<header class="topnav wrap">
-  <div class="brand" id="brand"><div class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20 20 4"/><circle cx="9" cy="15" r="2.2" fill="#fff"/><circle cx="13" cy="11" r="2.2" fill="#fff"/><circle cx="17" cy="7" r="2.2" fill="#fff"/></svg></div>
-    <div><div id="shop-name">กำลังโหลด…</div><div class="small" id="open-pill" style="font-weight:400;font-family:Sarabun;color:var(--mut)"></div></div></div>
-  <nav class="row" style="gap:6px">
-    <a class="navlink" href="#menu-sec">เมนู</a><a class="navlink" href="#reviews-sec">รีวิว</a>
-    <button class="btn ghost pill" id="btn-myorders">ออเดอร์ของฉัน</button>
-  </nav>
+<header class="hero">
+  <div class="wrap" style="padding:0">
+    <div class="row between">
+      <div class="brand" id="brand"><div class="logo">🍢</div><div><div id="shop-name">กำลังโหลด…</div><div class="small muted" id="shop-tag" style="font-weight:400;font-family:Sarabun"></div></div></div>
+      <div class="col" style="align-items:flex-end;gap:4px"><span class="open-pill" id="open-pill">เปิดอยู่</span><button class="btn ghost sm" id="btn-myorders">🧾 ออเดอร์ของฉัน</button></div>
+    </div>
+    <div id="announce" class="table-banner hide" style="background:var(--yel);color:var(--ink);white-space:pre-wrap">📢</div>
+    <div id="table-banner" class="table-banner hide"></div>
+    <div class="chan" id="chan">
+      <button data-ch="pickup"><span class="i">🛍️</span>รับที่ร้าน</button>
+      <button data-ch="delivery"><span class="i">🛵</span>เดลิเวอรี</button>
+      <button data-ch="queue"><span class="i">🎫</span>จองคิว</button>
+    </div>
+  </div>
 </header>
 
-<section class="wrap">
-  <div class="hero2">
-    <div class="hero-txt">
-      <span class="hero-badge" id="hero-badge">ปิ้งสดจากเตาถ่าน ทุกไม้</span>
-      <h2 class="hero-h" id="hero-h">เผ็ดชา <span>ถึงใจ</span></h2>
-      <p class="hero-p" id="shop-tag"></p>
-      <div class="row" style="gap:12px">
-        <a class="btn big" href="#menu-sec" id="cta-order">สั่งอาหารเลย <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        <button class="btn big outline-l" id="cta-queue">จองคิว</button>
-      </div>
-      <div class="hero-perks" id="hero-perks"></div>
-    </div>
-    <div class="hero-art">
-      <div class="hero-photo" id="hero-photo">
-        <svg role="img" aria-label="ไม้ปิ้งย่าง" viewBox="0 0 400 400" class="hero-svg"><g stroke-linecap="round"><path d="M60 360 330 60" stroke="#C8A27A" stroke-width="7"/><rect x="-34" y="-26" width="68" height="52" rx="16" fill="#B8462F" transform="translate(150 260) rotate(-48)"/><rect x="-34" y="-26" width="68" height="52" rx="16" fill="#D9663F" transform="translate(200 205) rotate(-48)"/><rect x="-34" y="-26" width="68" height="52" rx="16" fill="#A63A28" transform="translate(250 150) rotate(-48)"/><path d="M120 380 380 90" stroke="#C8A27A" stroke-width="7" opacity=".9"/><circle cx="235" cy="275" r="28" fill="#E9B35B"/><circle cx="285" cy="220" r="28" fill="#D99A3F"/><circle cx="335" cy="165" r="28" fill="#E9B35B"/></g><g fill="#E2352F"><circle cx="120" cy="190" r="6"/><circle cx="180" cy="120" r="5"/><circle cx="300" cy="300" r="6"/><circle cx="340" cy="250" r="4"/><circle cx="96" cy="270" r="4"/></g></svg>
-      </div>
-      <div class="float-pay"><span class="fp-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3z"/></svg></span><span><b>สแกนจ่ายยอดตรงบิล</b><br><span class="small muted">ส่งสลิปในหน้าเดียว</span></span></div>
-      <div class="float-deal hide" id="float-deal"></div>
-    </div>
-  </div>
-  <div id="announce" class="announce hide"></div>
-  <div id="table-banner" class="table-banner hide"></div>
-</section>
-
 <main class="wrap" id="menu-view">
-  <div id="chan-sec">
-    <h2 class="sec-h">วันนี้รับแบบไหนดี</h2>
-    <div class="chan2" id="chan">
-      <button data-ch="dine_in"><span class="cn" style="background:#FFE3E1;color:#B8231E">1</span><b>ทานที่ร้าน</b><span>สแกน QR ที่โต๊ะ สั่งได้เอง อาหารมาส่งถึงโต๊ะ</span></button>
-      <button data-ch="pickup"><span class="cn" style="background:#FFE8B8;color:#5C3D00">2</span><b>รับที่ร้าน</b><span>สั่งล่วงหน้า มาถึงรับได้เลย ไม่ต้องรอคิว</span></button>
-      <button data-ch="delivery"><span class="cn" style="background:#D8F0F2;color:#0B5E69">3</span><b>เดลิเวอรี</b><span id="ch-del-d">ส่งถึงบ้านรอบร้าน</span></button>
-      <button data-ch="queue"><span class="cn" style="background:#ECE4FA;color:#5B21B6">4</span><b>จองคิว</b><span>จองล่วงหน้า ดูลำดับคิวได้สดบนมือถือ</span></button>
-    </div>
-  </div>
+  <div class="section-t" id="reco-t"><h3>⭐ เมนูแนะนำ</h3></div>
+  <div class="reco" id="reco"></div>
+  <div class="chips" id="cats"></div>
+  <input class="inp search" id="q" placeholder="🔎 ค้นหาเมนู" type="search">
+  <div class="grid" id="menu" style="margin-top:10px"></div>
 
-  <div id="menu-sec">
-    <div class="section-t" id="reco-t"><h2 class="sec-h" style="margin:0">เมนูขายดี</h2></div>
-    <div class="grid" id="reco"></div>
-    <h2 class="sec-h" style="margin-top:40px">เมนูทั้งหมด</h2>
-    <div class="chips" id="cats"></div>
-    <input class="inp search" id="q" placeholder="ค้นหาเมนู" type="search">
-    <div class="grid" id="menu" style="margin-top:12px"></div>
-  </div>
-
-  <div class="perks" id="perks"></div>
-
-  <div class="cta-band">
-    <div style="flex:1 1 320px"><h2 class="sec-h" style="color:#fff;margin:0 0 8px">หิวตอนไหน แชทถามร้านได้ตลอด</h2><p style="margin:0;color:#FFE3E1">ผู้ช่วย AI ตอบเรื่องเมนู ราคา เวลาเปิด ค่าส่ง และแต้มสะสมได้ทันที</p></div>
-    <div class="row" style="gap:10px"><button class="btn big white" id="cta-chat">แชทกับร้าน</button><a class="btn big line hide" id="cta-line" target="_blank" rel="noopener">แอด LINE ร้าน</a></div>
-  </div>
-
-  <div id="reviews-sec">
-    <div class="section-t"><h2 class="sec-h" style="margin:0">รีวิวจากลูกค้า</h2><span id="rv-avg" class="badge"></span></div>
-    <div class="card" id="reviews"><p class="muted">ยังไม่มีรีวิว</p></div>
-  </div>
+  <div class="section-t"><h3>💬 รีวิวจากลูกค้า</h3><span id="rv-avg" class="badge"></span></div>
+  <div class="card" id="reviews"><p class="muted">ยังไม่มีรีวิว</p></div>
 </main>
 
 <footer class="site" id="footer"></footer>
