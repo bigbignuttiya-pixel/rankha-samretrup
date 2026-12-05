@@ -648,6 +648,7 @@ async function tStaff() {
     <video id="cam" class="cam" autoplay playsinline muted></video>
     <p id="fst" class="small muted">${A.me.face_descriptor ? 'ลงทะเบียนใบหน้าแล้ว' : 'ยังไม่ได้ลงทะเบียนใบหน้า — กดลงทะเบียนก่อนครั้งแรก'}</p>
     <div class="row"><button class="btn ${working ? 'ghost' : 'ok'} grow" id="cin" ${working ? 'disabled' : ''}>เข้างาน</button><button class="btn ${working ? 'danger' : 'ghost'} grow" id="cout" ${working ? '' : 'disabled'}>ออกงาน</button></div>
+    <button class="btn sm ghost" id="mypw" style="margin-top:8px">🔑 เปลี่ยนรหัสผ่านของฉัน</button>
     <button class="btn sm ghost" id="fenroll" style="margin-top:8px">${A.me.face_descriptor ? 'ลงทะเบียนใบหน้าใหม่' : '📸 ลงทะเบียนใบหน้า'}</button></div>`;
   if (isAdm()) {
     const d = A.aDate || today(); const [f, t] = dayRange(d, d);
@@ -697,6 +698,7 @@ async function tStaff() {
     if (error) return toast(errText(error), 'bad');
     toast(kind === 'in' ? '🟢 เข้างานแล้ว' : '🔴 ออกงานแล้ว', 'ok'); stopCam(); go('staff');
   };
+  $('#mypw').onclick = newPasswordForm;
   $('#cin').onclick = () => clock('in'); $('#cout').onclick = () => clock('out');
   if (!isAdm()) return;
   $('#ad').onchange = (e) => { A.aDate = e.target.value; go('staff'); };
@@ -833,5 +835,22 @@ async function tSettings() {
   };
 }
 
-sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') location.reload(); });
+$('#forgot').onclick = async (e) => {
+  e.preventDefault();
+  const email = $('#l-email').value.trim(); if (!email) return toast('ใส่อีเมลก่อน แล้วกดลืมรหัสผ่าน', 'bad');
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/admin.html' });
+  if (error) return toast(error.message, 'bad');
+  $('#first-hint').innerHTML = '📧 ส่งลิงก์ตั้งรหัสผ่านใหม่ไปที่อีเมลแล้ว (ดูในกล่องจดหมายขยะด้วย)';
+};
+function newPasswordForm() {
+  const m = modal(`<h3>ตั้งรหัสผ่านใหม่</h3><label>รหัสผ่านใหม่ (8 ตัวขึ้นไป)</label><input class="inp" id="np1" type="password" autocomplete="new-password">
+    <label>ยืนยันรหัสผ่าน</label><input class="inp" id="np2" type="password" autocomplete="new-password"><button class="btn block" id="npok" style="margin-top:12px">บันทึกรหัสผ่าน</button>`);
+  $('#npok', m).onclick = async () => {
+    const a = $('#np1', m).value, b = $('#np2', m).value;
+    if (a.length < 8) return toast('อย่างน้อย 8 ตัว', 'bad'); if (a !== b) return toast('รหัสผ่านไม่ตรงกัน', 'bad');
+    const { error } = await sb.auth.updateUser({ password: a }); if (error) return toast(error.message, 'bad');
+    m.remove(); toast('เปลี่ยนรหัสผ่านแล้ว ✅', 'ok'); history.replaceState(null, '', '/admin.html'); boot();
+  };
+}
+sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') location.reload(); if (ev === 'PASSWORD_RECOVERY') newPasswordForm(); });
 boot();
