@@ -54,11 +54,7 @@ async function push(event: string, text: string) {
       sent++;
     } catch (e) { err = String(e); }
   }
-  const month = bkkNow().date.slice(0, 7);
-  await db.from("line_config").update({
-    last_error: err, last_sent_at: sent ? new Date().toISOString() : c.last_sent_at,
-    sent_month: month, sent_count: (c.sent_month === month ? c.sent_count : 0) + sent,
-  }).eq("id", 1);
+  await db.rpc("line_bump", { p_sent: sent, p_err: err }); // atomic: safe when many bills fire at once
   return { sent, err };
 }
 
